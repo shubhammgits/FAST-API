@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Path, HTTPException, Query
+from fastapi.responses import JSONResponse
 import json
 
 app = FastAPI()
@@ -60,7 +61,7 @@ def sort_patients(sort_by: str = Query(..., description='Sort on the basis of he
 
 
 
-#Create Endpoint:
+#Create Pydantic Model:
 
 from pydantic import BaseModel, Field, field_validator, model_validator, computed_field
 from typing import Annotated, Literal
@@ -95,5 +96,29 @@ class Patient(BaseModel):
             return 'Obese'
 
 
+def save_data(data):
+    with open('patients.json', 'w') as f:
+        json.dump(data, f)
 
-    
+
+#CREATE POST Endpoint
+
+@app.post('/create')
+def create_patient(patient: Patient):
+
+    #load data
+    data = load_data()
+
+
+    #check if patient already exists
+    if patient.id in data:
+        raise HTTPException(status_code=400, detail='Patient already exists.')
+
+    #new patient added to the DB
+    data[patient.id] = patient.model_dump(exclude=['id'])
+
+
+    #save into the JSON file
+    save_data(data)
+
+    return JSONResponse(status_code=201, content={'message':'Patient created successfully.'})
