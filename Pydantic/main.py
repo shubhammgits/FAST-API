@@ -6,11 +6,11 @@ class Patient(BaseModel):
 
     #define ideal schema
     name: str
-    age: int
+    age: int = 20
 
 
 #raw input data
-patient_info = {'name': 'Shubham', 'age': 22}
+patient_info = {'name': 'Shubham'}
 
 
 
