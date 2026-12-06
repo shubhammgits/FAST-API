@@ -56,3 +56,44 @@ def sort_patients(sort_by: str = Query(..., description='Sort on the basis of he
     sortedData = sorted(data.values(), key=lambda x: x.get(sort_by, 0), reverse=sortOrder)
 
     return sortedData 
+
+
+
+
+#Create Endpoint:
+
+from pydantic import BaseModel, Field, field_validator, model_validator, computed_field
+from typing import Annotated, Literal
+
+class Patient(BaseModel):
+
+    id: Annotated[str, Field(..., description='ID of the patient', examples=['P001','P008'])]
+    name: Annotated[str, Field(..., description='Name of the patient', examples=['Shubham','Anshul'])]
+    city: Annotated[str, Field(..., description='City where the patient is living.')]
+    age: Annotated[int, Field(..., gt=0, lt=120, description='Age of the patient.')]
+    gender: Annotated[Literal['male', 'female', 'others'], Field(..., description='Gender of the patient.')]
+    height: Annotated[float, Field(..., gt=0, description='Height of the patient in meters.')]
+    weight: Annotated[float, Field(..., gt=0, description='Weight of the patient in kgs.')]
+
+    @computed_field
+    @property
+    def bmi(self) -> float:
+        bmi = round(self.weight/(self.height**2),2)
+        return bmi
+
+    @computed_field
+    @property
+    def verdict(self) -> str:
+
+        if self.bmi < 18.5:
+            return 'Underweight'
+        elif self.bmi < 25 and self.bmi > 18.5:
+            return 'Normal'
+        elif self.bmi > 25 and self.bmi < 30:
+            return 'Overweight'
+        else:
+            return 'Obese'
+
+
+
+    
