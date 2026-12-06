@@ -30,5 +30,12 @@ def insert_patient_data(patient: Patient):
     print('Inserted')
 
 
+def update_patient_data(patient: Patient):
+
+    print(patient.name)
+    print(patient.age)
+    print('Updated')
+
+
 
 insert_patient_data(patient1)
