@@ -64,7 +64,7 @@ def sort_patients(sort_by: str = Query(..., description='Sort on the basis of he
 #Create Pydantic Model:
 
 from pydantic import BaseModel, Field, field_validator, model_validator, computed_field
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Optional
 
 class Patient(BaseModel):
 
@@ -122,3 +122,43 @@ def create_patient(patient: Patient):
     save_data(data)
 
     return JSONResponse(status_code=201, content={'message':'Patient created successfully.'})
+
+
+
+
+
+#UPDATE(Patient Update)
+
+class PatientUpdate(BaseModel):
+
+    name: Annotated[Optional[str], Field(default=None)]
+    city: Annotated[Optional[str], Field(default=None)]
+    age: Annotated[Optional[str], Field(default=None, gt=0)]
+    gender: Annotated[Optional[Literal['male','female']], Field(default=None)]
+    height: Annotated[Optional[float], Field(default=None, gt=0)]
+    weight: Annotated[Optional[float], Field(default=None, gt=0)]
+
+
+@app.put('/edit/{patient_id}')
+def update_paient(patient_id: str, patient_update: PatientUpdate):
+
+    data = load_data()
+
+    if patient_id not in data:
+        raise HTTPException(status_code=404, detail='Patient not found.')
+
+    existing_patient_info = data[patient_id]
+
+
+    #object to dictionary:
+    updated_patient_info = patient_update.model_dump(exclude_unset=True)
+
+    for key, value in updated_patient_info.items():
+        existing_patient_info[key] = value
+
+    #we cant directly update these new values into the data because the computed fields like bmi and vrdict wont be changed, and they must be computed on the basis of the new updated field
+
+    #so we will convert this existing pateint info into a pydantic object in which these computed fileds will be computed on the basis of the new updated fields and then we will again conver this new pydantic object into dictionary and save that dictionary into patients.json file...
+
+
+    
