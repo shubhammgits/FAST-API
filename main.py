@@ -133,7 +133,7 @@ class PatientUpdate(BaseModel):
 
     name: Annotated[Optional[str], Field(default=None)]
     city: Annotated[Optional[str], Field(default=None)]
-    age: Annotated[Optional[str], Field(default=None, gt=0)]
+    age: Annotated[Optional[int], Field(default=None, gt=0)]
     gender: Annotated[Optional[Literal['male','female']], Field(default=None)]
     height: Annotated[Optional[float], Field(default=None, gt=0)]
     weight: Annotated[Optional[float], Field(default=None, gt=0)]
@@ -175,3 +175,20 @@ def update_paient(patient_id: str, patient_update: PatientUpdate):
     save_data(data)
 
     return JSONResponse(status_code=200, content={'message' : 'Patient Updated.'})
+
+
+
+
+@app.delete('/delete/{patient_id}')
+def delete_patient(patient_id: str):
+
+      data = load_data()
+
+      if patient_id not in data:
+          raise HTTPException(status_code=404, detail='Patient not found.')
+
+      del data[patient_id]
+
+      save_data(data)
+
+      return JSONResponse(status_code=200, content={'message' : 'Patient deleted.'})
