@@ -160,5 +160,16 @@ def update_paient(patient_id: str, patient_update: PatientUpdate):
 
     #so we will convert this existing pateint info into a pydantic object in which these computed fileds will be computed on the basis of the new updated fields and then we will again conver this new pydantic object into dictionary and save that dictionary into patients.json file...
 
+    #hence first we will convert the existing_patient_info with new updated fields into the pydantic object also note that this existing_patient_info dictionary doesnt have the 'id' field so we will add that too in it...
 
-    
+    existing_patient_info['id'] = patient_id
+    patient_pydantic_obj = Patient(**existing_patient_info)
+
+    #now again conver this pydantic object into the dictionary but without having id field because we are not updating the id we are just updating its keys values...
+    existing_patient_info = patient_pydantic_obj.model_dump(exclude='id')
+
+
+    #now add this dictionary into the json file:
+    data[patient_id] = existing_patient_info
+
+    save_data(data)
