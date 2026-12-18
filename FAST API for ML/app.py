@@ -94,4 +94,4 @@ def predict_premium(data: UserInput) -> str:
 
     prediction = model.predict(input_df)[0]
 
-    return JSONResponse(status_code=200, content={'Predicted Category ' : prediction})
+    return JSONResponse(status_code=200, content={'prediction' : prediction})
